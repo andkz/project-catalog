@@ -221,11 +221,11 @@ export function App() {
         />
 
         <SidebarInset>
-          <header className="sticky top-0 z-10 flex flex-col gap-2.5 border-b bg-background/95 px-4 py-2.5 backdrop-blur-sm md:flex-row md:items-center md:justify-between md:px-6 md:py-3">
+          <header className="sticky top-0 z-10 flex flex-col gap-2.5 border-b bg-background/95 py-2.5 pr-4 pl-3 backdrop-blur-sm md:flex-row md:items-center md:justify-between md:py-3 md:pr-6 md:pl-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger />
-                <Separator orientation="vertical" className="h-4" />
+                <Separator orientation="vertical" className="my-auto h-4" />
                 <h1 className="truncate text-sm font-semibold">
                   {activeViewLabel}
                 </h1>
@@ -240,7 +240,7 @@ export function App() {
 
             <div className="flex items-center gap-2 md:justify-end">
               <div className="min-w-0 flex-1 md:w-56 md:flex-initial">
-                <InputGroup className="h-8">
+                <InputGroup className="h-8!">
                   <InputGroupAddon align="inline-start">
                     <SearchIcon />
                   </InputGroupAddon>
