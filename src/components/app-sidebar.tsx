@@ -2,13 +2,12 @@ import {
   ArchiveIcon,
   CheckCircle2Icon,
   CircleDashedIcon,
-  FolderKanbanIcon,
   FlaskConicalIcon,
+  FolderKanbanIcon,
   HashIcon,
   LayoutGridIcon,
   LayoutTemplateIcon,
   PaletteIcon,
-  SearchIcon,
   UserCheckIcon,
   WrenchIcon,
 } from "lucide-react"
@@ -16,7 +15,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -26,9 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
 } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import {
   CATEGORY_LABELS,
   QUICK_STACK_TAGS,
@@ -46,7 +42,6 @@ interface AppSidebarProps {
   onSelectStatus: (status: ProjectStatus | "all") => void
   onSelectTag: (tag: string | "all") => void
   onResetAll: () => void
-  onOpenCommand: () => void
 }
 
 const CATEGORY_ICONS: Record<ProjectCategory, React.ComponentType> = {
@@ -70,7 +65,6 @@ export function AppSidebar({
   onSelectStatus,
   onSelectTag,
   onResetAll,
-  onOpenCommand,
 }: AppSidebarProps) {
   const categoryCounts = projects.reduce<Record<ProjectCategory, number>>(
     (acc, project) => {
@@ -110,10 +104,6 @@ export function AppSidebar({
     filters.status === "all" &&
     filters.tag === "all" &&
     filters.query.trim() === ""
-
-  const isMac =
-    typeof navigator !== "undefined" &&
-    navigator.platform.toUpperCase().includes("MAC")
 
   return (
     <Sidebar collapsible="icon">
@@ -239,27 +229,6 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
-      <SidebarSeparator />
-
-      <SidebarFooter>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onOpenCommand}
-          className="w-full justify-between text-muted-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-        >
-          <span className="flex items-center gap-2">
-            <SearchIcon data-icon="inline-start" />
-            <span className="group-data-[collapsible=icon]:hidden">
-              Quick search
-            </span>
-          </span>
-          <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-            {isMac ? "⌘K" : "Ctrl+K"}
-          </kbd>
-        </Button>
-      </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>

@@ -90,6 +90,10 @@ export function App() {
     filters.tag !== "all" ||
     filters.query.trim() !== ""
 
+  const isMac =
+    typeof navigator !== "undefined" &&
+    navigator.platform.toUpperCase().includes("MAC")
+
   const filteredProjects = useMemo(() => {
     const normalizedQuery = filters.query.trim().toLowerCase()
 
@@ -173,6 +177,37 @@ export function App() {
     return parts.length > 0 ? parts.join(" · ") : "All Projects"
   }, [filters.category, filters.status, filters.tag])
 
+  const viewToggle = (
+    <ToggleGroup
+      variant="outline"
+      size="sm"
+      spacing={0}
+      value={[viewMode]}
+      onValueChange={(next) => {
+        const last = next[next.length - 1]
+        if (last === "grid" || last === "list") {
+          setViewMode(last)
+        }
+      }}
+      aria-label="View mode"
+    >
+      <ToggleGroupItem
+        value="grid"
+        aria-label="Card grid view"
+        title="Cards"
+      >
+        <LayoutGridIcon />
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="list"
+        aria-label="Line by line list view"
+        title="List"
+      >
+        <ListIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  )
+
   return (
     <TooltipProvider>
       <SidebarProvider>
@@ -183,25 +218,28 @@ export function App() {
           onSelectStatus={updateStatus}
           onSelectTag={updateTag}
           onResetAll={resetFilters}
-          onOpenCommand={() => setCommandOpen(true)}
         />
 
         <SidebarInset>
-          <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
-              <SidebarTrigger />
-              <Separator orientation="vertical" className="h-4" />
-              <h1 className="truncate text-sm font-semibold">
-                {activeViewLabel}
-              </h1>
-              <Badge variant="secondary" className="tabular-nums text-xs">
-                {filteredProjects.length}
-                {hasActiveFilters ? ` / ${PROJECTS.length}` : ""}
-              </Badge>
+          <header className="sticky top-0 z-10 flex flex-col gap-2.5 border-b bg-background/95 px-4 py-2.5 backdrop-blur-sm md:flex-row md:items-center md:justify-between md:px-6 md:py-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <SidebarTrigger />
+                <Separator orientation="vertical" className="h-4" />
+                <h1 className="truncate text-sm font-semibold">
+                  {activeViewLabel}
+                </h1>
+                <Badge variant="secondary" className="text-xs tabular-nums">
+                  {filteredProjects.length}
+                  {hasActiveFilters ? ` / ${PROJECTS.length}` : ""}
+                </Badge>
+              </div>
+
+              <div className="md:hidden">{viewToggle}</div>
             </div>
 
-            <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-              <div className="w-full sm:w-56">
+            <div className="flex items-center gap-2 md:justify-end">
+              <div className="min-w-0 flex-1 md:w-56 md:flex-initial">
                 <InputGroup className="h-8">
                   <InputGroupAddon align="inline-start">
                     <SearchIcon />
@@ -229,7 +267,18 @@ export function App() {
                         <XIcon />
                       </InputGroupButton>
                     </InputGroupAddon>
-                  ) : null}
+                  ) : (
+                    <InputGroupAddon align="inline-end" className="hidden sm:flex">
+                      <InputGroupButton
+                        size="xs"
+                        onClick={() => setCommandOpen(true)}
+                        aria-label="Open command palette"
+                        className="px-1.5 text-[10px] text-muted-foreground"
+                      >
+                        {isMac ? "⌘K" : "Ctrl+K"}
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  )}
                 </InputGroup>
               </div>
 
@@ -271,6 +320,7 @@ export function App() {
                     }
                   }}
                   aria-label="Grid width"
+                  className="hidden md:flex"
                 >
                   <ToggleGroupItem
                     value="compact"
@@ -278,7 +328,7 @@ export function App() {
                     title="Max 5 per row"
                   >
                     <Columns3Icon />
-                    <span className="hidden md:inline">5/row</span>
+                    <span>5/row</span>
                   </ToggleGroupItem>
                   <ToggleGroupItem
                     value="full"
@@ -286,44 +336,17 @@ export function App() {
                     title="Full width (~7/row)"
                   >
                     <Maximize2Icon />
-                    <span className="hidden md:inline">Full</span>
+                    <span>Full</span>
                   </ToggleGroupItem>
                 </ToggleGroup>
               ) : null}
 
-              <ToggleGroup
-                variant="outline"
-                size="sm"
-                spacing={0}
-                value={[viewMode]}
-                onValueChange={(next) => {
-                  const last = next[next.length - 1]
-                  if (last === "grid" || last === "list") {
-                    setViewMode(last)
-                  }
-                }}
-                aria-label="View mode"
-              >
-                <ToggleGroupItem
-                  value="grid"
-                  aria-label="Card grid view"
-                  title="Cards"
-                >
-                  <LayoutGridIcon />
-                </ToggleGroupItem>
-                <ToggleGroupItem
-                  value="list"
-                  aria-label="Line by line list view"
-                  title="List"
-                >
-                  <ListIcon />
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <div className="hidden md:block">{viewToggle}</div>
 
               {hasActiveFilters ? (
                 <Button variant="ghost" size="sm" onClick={resetFilters}>
                   <RotateCcwIcon data-icon="inline-start" />
-                  Reset
+                  <span className="hidden sm:inline">Reset</span>
                 </Button>
               ) : null}
             </div>
@@ -355,7 +378,7 @@ export function App() {
                   "grid gap-4",
                   gridDensity === "compact"
                     ? "mx-auto max-w-6xl grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                    : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
+                    : "grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
                 )}
               >
                 {filteredProjects.map((project) => (
@@ -367,7 +390,7 @@ export function App() {
                 ))}
               </div>
             ) : (
-              <div className="mx-auto flex max-w-5xl flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 {filteredProjects.map((project) => (
                   <ProjectRow
                     key={project.id}

@@ -1,8 +1,8 @@
 import { Code2Icon, ExternalLinkIcon } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ProjectThumbnail } from "@/components/project-thumbnail"
+import { cn } from "@/lib/utils"
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
@@ -34,15 +34,6 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
           title={project.title}
           className="rounded-none border-b-0"
         />
-
-        {project.status !== "done" ? (
-          <Badge
-            variant={project.status === "wip" ? "default" : "secondary"}
-            className="absolute top-2 left-2 text-[10px] shadow-xs"
-          >
-            {STATUS_LABELS[project.status]}
-          </Badge>
-        ) : null}
 
         {project.liveUrl || project.repoUrl ? (
           <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity group-focus-within/project-card:opacity-100 group-hover/project-card:opacity-100">
@@ -86,9 +77,23 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
 
       <div className="flex flex-col gap-0.5 px-0.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium text-foreground">
-            {project.title}
-          </span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            {project.status !== "done" ? (
+              <span
+                title={STATUS_LABELS[project.status]}
+                aria-label={STATUS_LABELS[project.status]}
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  project.status === "wip"
+                    ? "bg-primary"
+                    : "bg-muted-foreground/50"
+                )}
+              />
+            ) : null}
+            <span className="truncate text-sm font-medium text-foreground">
+              {project.title}
+            </span>
+          </div>
           <span className="shrink-0 text-[11px] text-muted-foreground">
             {CATEGORY_LABELS[project.category]}
           </span>

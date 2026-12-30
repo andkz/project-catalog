@@ -42,6 +42,7 @@ export function ProjectRow({ project, onSelect }: ProjectRowProps) {
         <ProjectThumbnail
           src={project.thumbnail}
           title={project.title}
+          compact
           className="h-full w-full rounded-none border-b-0"
         />
       </div>
@@ -72,7 +73,7 @@ export function ProjectRow({ project, onSelect }: ProjectRowProps) {
         ))}
       </div>
 
-      <span className="hidden tabular-nums text-xs text-muted-foreground xl:block">
+      <span className="hidden text-xs text-muted-foreground tabular-nums xl:block">
         {project.updatedAt}
       </span>
 
@@ -93,7 +94,9 @@ export function ProjectRow({ project, onSelect }: ProjectRowProps) {
           >
             <ExternalLinkIcon />
           </Button>
-        ) : null}
+        ) : (
+          <span className="size-6" aria-hidden="true" />
+        )}
         {project.repoUrl ? (
           <Button
             variant="ghost"
@@ -110,7 +113,9 @@ export function ProjectRow({ project, onSelect }: ProjectRowProps) {
           >
             <Code2Icon />
           </Button>
-        ) : null}
+        ) : (
+          <span className="size-6" aria-hidden="true" />
+        )}
         <Button
           variant="ghost"
           size="icon-xs"

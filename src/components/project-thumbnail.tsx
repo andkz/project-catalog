@@ -8,6 +8,7 @@ interface ProjectThumbnailProps {
   title: string
   className?: string
   eager?: boolean
+  compact?: boolean
 }
 
 export function ProjectThumbnail({
@@ -15,6 +16,7 @@ export function ProjectThumbnail({
   title,
   className,
   eager = false,
+  compact = false,
 }: ProjectThumbnailProps) {
   const [hasError, setHasError] = useState(false)
   const resolvedSrc = src
@@ -40,13 +42,20 @@ export function ProjectThumbnail({
           className="size-full object-cover transition-transform duration-300 ease-out group-hover/project-card:scale-[1.03]"
         />
       ) : (
-        <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/80 px-4 text-center text-muted-foreground">
-          <div className="flex size-9 items-center justify-center rounded-md border bg-background/80 shadow-xs">
-            <LayersIcon className="size-4" />
+        <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/80 px-2 text-center text-muted-foreground">
+          <div
+            className={cn(
+              "flex items-center justify-center rounded-md border bg-background/80 shadow-xs",
+              compact ? "size-7" : "size-9"
+            )}
+          >
+            <LayersIcon className={compact ? "size-3.5" : "size-4"} />
           </div>
-          <span className="max-w-full truncate text-xs font-medium text-foreground/80">
-            {title}
-          </span>
+          {!compact ? (
+            <span className="max-w-full truncate text-xs font-medium text-foreground/80">
+              {title}
+            </span>
+          ) : null}
         </div>
       )}
     </div>
