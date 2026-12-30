@@ -79,7 +79,7 @@ export function ProjectDetailDialog({
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {project.stack.map((tag) => (
-                <Badge key={tag} variant="secondary" className="font-mono text-xs">
+                <Badge key={tag} variant="secondary" className="text-xs">
                   {tag}
                 </Badge>
               ))}

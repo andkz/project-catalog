@@ -66,13 +66,13 @@ export function ProjectRow({ project, onSelect }: ProjectRowProps) {
 
       <div className="hidden items-center gap-1 lg:flex">
         {project.stack.slice(0, 3).map((tag) => (
-          <Badge key={tag} variant="secondary" className="font-mono text-[10px]">
+          <Badge key={tag} variant="secondary" className="text-[10px]">
             {tag}
           </Badge>
         ))}
       </div>
 
-      <span className="hidden font-mono text-xs text-muted-foreground xl:block">
+      <span className="hidden tabular-nums text-xs text-muted-foreground xl:block">
         {project.updatedAt}
       </span>
 

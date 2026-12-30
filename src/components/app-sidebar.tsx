@@ -255,7 +255,7 @@ export function AppSidebar({
               Quick search
             </span>
           </span>
-          <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+          <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
             {isMac ? "⌘K" : "Ctrl+K"}
           </kbd>
         </Button>

@@ -194,7 +194,7 @@ export function App() {
               <h1 className="truncate text-sm font-semibold">
                 {activeViewLabel}
               </h1>
-              <Badge variant="secondary" className="font-mono text-xs">
+              <Badge variant="secondary" className="tabular-nums text-xs">
                 {filteredProjects.length}
                 {hasActiveFilters ? ` / ${PROJECTS.length}` : ""}
               </Badge>
