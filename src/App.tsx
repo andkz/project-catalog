@@ -1,10 +1,20 @@
 import { useMemo, useState } from "react"
-import { FolderSearchIcon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react"
+import {
+  Columns3Icon,
+  FolderSearchIcon,
+  LayoutGridIcon,
+  ListIcon,
+  Maximize2Icon,
+  RotateCcwIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { ProjectCard } from "@/components/project-card"
 import { ProjectCommand } from "@/components/project-command"
 import { ProjectDetailDialog } from "@/components/project-detail-dialog"
+import { ProjectRow } from "@/components/project-row"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,8 +45,10 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { PROJECTS } from "@/data/projects"
+import { cn } from "@/lib/utils"
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
@@ -46,6 +58,9 @@ import {
   type ProjectSort,
   type ProjectStatus,
 } from "@/types/project"
+
+type ViewMode = "grid" | "list"
+type GridDensity = "compact" | "full"
 
 const INITIAL_FILTERS: FilterState = {
   category: "all",
@@ -64,6 +79,8 @@ const SORT_LABELS: Record<ProjectSort, string> = {
 
 export function App() {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS)
+  const [viewMode, setViewMode] = useState<ViewMode>("grid")
+  const [gridDensity, setGridDensity] = useState<GridDensity>("compact")
   const [commandOpen, setCommandOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
 
@@ -184,7 +201,7 @@ export function App() {
             </div>
 
             <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-              <div className="w-full sm:w-64">
+              <div className="w-full sm:w-56">
                 <InputGroup className="h-8">
                   <InputGroupAddon align="inline-start">
                     <SearchIcon />
@@ -241,6 +258,68 @@ export function App() {
                 </SelectContent>
               </Select>
 
+              {viewMode === "grid" ? (
+                <ToggleGroup
+                  variant="outline"
+                  size="sm"
+                  spacing={0}
+                  value={[gridDensity]}
+                  onValueChange={(next) => {
+                    const last = next[next.length - 1]
+                    if (last === "compact" || last === "full") {
+                      setGridDensity(last)
+                    }
+                  }}
+                  aria-label="Grid width"
+                >
+                  <ToggleGroupItem
+                    value="compact"
+                    aria-label="Max 5 per row"
+                    title="Max 5 per row"
+                  >
+                    <Columns3Icon />
+                    <span className="hidden md:inline">5/row</span>
+                  </ToggleGroupItem>
+                  <ToggleGroupItem
+                    value="full"
+                    aria-label="Full width"
+                    title="Full width (~7/row)"
+                  >
+                    <Maximize2Icon />
+                    <span className="hidden md:inline">Full</span>
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              ) : null}
+
+              <ToggleGroup
+                variant="outline"
+                size="sm"
+                spacing={0}
+                value={[viewMode]}
+                onValueChange={(next) => {
+                  const last = next[next.length - 1]
+                  if (last === "grid" || last === "list") {
+                    setViewMode(last)
+                  }
+                }}
+                aria-label="View mode"
+              >
+                <ToggleGroupItem
+                  value="grid"
+                  aria-label="Card grid view"
+                  title="Cards"
+                >
+                  <LayoutGridIcon />
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="list"
+                  aria-label="Line by line list view"
+                  title="List"
+                >
+                  <ListIcon />
+                </ToggleGroupItem>
+              </ToggleGroup>
+
               {hasActiveFilters ? (
                 <Button variant="ghost" size="sm" onClick={resetFilters}>
                   <RotateCcwIcon data-icon="inline-start" />
@@ -251,17 +330,7 @@ export function App() {
           </header>
 
           <main className="flex-1 p-4 sm:p-6">
-            {filteredProjects.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {filteredProjects.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onSelect={setSelectedProject}
-                  />
-                ))}
-              </div>
-            ) : (
+            {filteredProjects.length === 0 ? (
               <Empty className="min-h-80 border">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
@@ -280,6 +349,33 @@ export function App() {
                   </Button>
                 </EmptyContent>
               </Empty>
+            ) : viewMode === "grid" ? (
+              <div
+                className={cn(
+                  "grid gap-4",
+                  gridDensity === "compact"
+                    ? "mx-auto max-w-6xl grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                    : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
+                )}
+              >
+                {filteredProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onSelect={setSelectedProject}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mx-auto flex max-w-5xl flex-col gap-2">
+                {filteredProjects.map((project) => (
+                  <ProjectRow
+                    key={project.id}
+                    project={project}
+                    onSelect={setSelectedProject}
+                  />
+                ))}
+              </div>
             )}
           </main>
         </SidebarInset>

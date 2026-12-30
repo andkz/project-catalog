@@ -1,21 +1,12 @@
-import { ArrowUpRightIcon, Code2Icon, ExternalLinkIcon } from "lucide-react"
+import { Code2Icon, ExternalLinkIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { ProjectThumbnail } from "@/components/project-thumbnail"
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
   type Project,
-  type ProjectStatus,
 } from "@/types/project"
 
 interface ProjectCardProps {
@@ -23,18 +14,9 @@ interface ProjectCardProps {
   onSelect: (project: Project) => void
 }
 
-const STATUS_BADGE_VARIANTS: Record<
-  ProjectStatus,
-  "default" | "secondary" | "outline"
-> = {
-  done: "secondary",
-  wip: "default",
-  archived: "outline",
-}
-
 export function ProjectCard({ project, onSelect }: ProjectCardProps) {
   return (
-    <Card
+    <div
       role="button"
       tabIndex={0}
       onClick={() => onSelect(project)}
@@ -44,92 +26,77 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
           onSelect(project)
         }
       }}
-      className="group/project-card flex cursor-pointer flex-col overflow-hidden p-0 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="group/project-card flex cursor-pointer flex-col gap-2 rounded-lg text-left transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
-      <ProjectThumbnail src={project.thumbnail} title={project.title} />
+      <div className="relative overflow-hidden rounded-lg border bg-card transition-shadow group-hover/project-card:shadow-md">
+        <ProjectThumbnail
+          src={project.thumbnail}
+          title={project.title}
+          className="rounded-none border-b-0"
+        />
 
-      <CardHeader className="gap-1.5 px-4 pt-4 pb-2">
-        <div className="flex items-center justify-between gap-2">
-          <Badge variant="outline" className="text-[11px]">
-            {CATEGORY_LABELS[project.category]}
-          </Badge>
-          <Badge variant={STATUS_BADGE_VARIANTS[project.status]}>
+        {project.status !== "done" ? (
+          <Badge
+            variant={project.status === "wip" ? "default" : "secondary"}
+            className="absolute top-2 left-2 text-[10px] shadow-xs"
+          >
             {STATUS_LABELS[project.status]}
           </Badge>
-        </div>
-        <CardTitle className="truncate pt-1 text-base">
-          {project.title}
-        </CardTitle>
-        <CardDescription className="line-clamp-1">
-          {project.summary}
-        </CardDescription>
-      </CardHeader>
+        ) : null}
 
-      <CardContent className="flex-1 px-4 py-2">
-        <div className="flex flex-wrap gap-1.5">
-          {project.stack.slice(0, 3).map((tag) => (
-            <Badge key={tag} variant="secondary" className="font-mono text-[11px]">
-              {tag}
-            </Badge>
-          ))}
-          {project.stack.length > 3 ? (
-            <Badge variant="outline" className="font-mono text-[11px]">
-              +{project.stack.length - 3}
-            </Badge>
-          ) : null}
-        </div>
-      </CardContent>
+        {project.liveUrl || project.repoUrl ? (
+          <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity group-focus-within/project-card:opacity-100 group-hover/project-card:opacity-100">
+            {project.liveUrl ? (
+              <Button
+                variant="secondary"
+                size="icon-xs"
+                aria-label={`Open ${project.title} live demo`}
+                render={
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                }
+              >
+                <ExternalLinkIcon />
+              </Button>
+            ) : null}
+            {project.repoUrl ? (
+              <Button
+                variant="secondary"
+                size="icon-xs"
+                aria-label={`Open ${project.title} GitHub repository`}
+                render={
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                }
+              >
+                <Code2Icon />
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
-      <CardFooter className="flex items-center justify-between gap-2 border-t px-4 py-2.5">
-        <div className="flex items-center gap-1">
-          {project.liveUrl ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              render={
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                />
-              }
-            >
-              <ExternalLinkIcon data-icon="inline-start" />
-              Live
-            </Button>
-          ) : null}
-          {project.repoUrl ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              render={
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                />
-              }
-            >
-              <Code2Icon data-icon="inline-start" />
-              Code
-            </Button>
-          ) : null}
+      <div className="flex flex-col gap-0.5 px-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-medium text-foreground">
+            {project.title}
+          </span>
+          <span className="shrink-0 text-[11px] text-muted-foreground">
+            {CATEGORY_LABELS[project.category]}
+          </span>
         </div>
-
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={(e) => {
-            e.stopPropagation()
-            onSelect(project)
-          }}
-        >
-          Details
-          <ArrowUpRightIcon data-icon="inline-end" />
-        </Button>
-      </CardFooter>
-    </Card>
+        <span className="truncate text-xs text-muted-foreground">
+          {project.stack.slice(0, 3).join(" · ")}
+        </span>
+      </div>
+    </div>
   )
 }
